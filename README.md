@@ -4,8 +4,14 @@
 ![PHP](https://img.shields.io/badge/PHP-7.3%2B%20%7C%208.x-0e7490.svg)
 ![MySQL](https://img.shields.io/badge/MySQL%20%2F%20MariaDB-5.7%2B%20%7C%208.0%2B-0f294a.svg)
 ![Responsive](https://img.shields.io/badge/Layout-Desktop%20%26%20Mobile%20App-10b981.svg)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Open%20Preview-0ea5e9.svg)](https://kamalasai-hosp.moph.go.th/public/ita/)
 
 ระบบเว็บไซต์กลางแบบเปิดเผยซอร์สโค้ด (Free Open Source) สำหรับจัดเก็บ เผยแพร่ และตรวจสอบเอกสารหลักฐานประกอบการประเมินคุณธรรมและความโปร่งใสในการดำเนินงานของหน่วยงานภาครัฐ (**ITA**) ออกแบบให้ติดตั้งง่าย พร้อมโครงสร้างข้อมูลตั้งต้นปีงบประมาณ พ.ศ. 2569 และ พ.ศ. 2570 สามารถนำไปปรับเปลี่ยนชื่อหน่วยงาน โลโก้ และใช้งานได้ทันทีในทุกหน่วยงานภาครัฐและหน่วยบริการสาธารณสุข
+
+> **ทดลองใช้งานระบบตัวอย่าง (Live Demo):**
+> - **หน้าแรกเปิดเผยข้อมูลสาธารณะ:** [https://kamalasai-hosp.moph.go.th/public/ita/](https://kamalasai-hosp.moph.go.th/public/ita/)
+> - **หน้าคู่มือการใช้งานระบบ:** [https://kamalasai-hosp.moph.go.th/public/ita/manual.php](https://kamalasai-hosp.moph.go.th/public/ita/manual.php)
+> - **หน้าเข้าสู่ระบบเจ้าหน้าที่:** [https://kamalasai-hosp.moph.go.th/public/ita/ita_login.php](https://kamalasai-hosp.moph.go.th/public/ita/ita_login.php) *(ดูบัญชีทดสอบได้ที่ [หัวข้อที่ 7](#7-บัญชีผู้ใช้งานเริ่มต้น-4-ระดับสิทธิ์))*
 
 ---
 
@@ -206,6 +212,8 @@ public-ita/
 ---
 
 ## 7. บัญชีผู้ใช้งานเริ่มต้น (4 ระดับสิทธิ์)
+
+สามารถเข้าทดลองใช้งานหน้าเจ้าหน้าที่ได้ที่ลิงก์ Demo: [https://kamalasai-hosp.moph.go.th/public/ita/ita_login.php](https://kamalasai-hosp.moph.go.th/public/ita/ita_login.php)
 
 ฐานข้อมูลตั้งต้นใน `database/schema_clean_opensource.sql` มีบัญชีเริ่มต้นครบทั้ง 4 ระดับสิทธิ์สำหรับทดสอบและเริ่มใช้งาน:
 
