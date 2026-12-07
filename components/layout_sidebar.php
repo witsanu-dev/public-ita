@@ -8,14 +8,14 @@ $isLoggedIn  = Auth::check();
 $orgCfg      = isset($conn) ? AppConfig::all($conn) : AppConfig::defaults();
 $orgName     = $orgCfg['org_name'];
 $orgShort    = $orgCfg['org_short_name'] ?: $orgName;
-$orgLogo     = $orgCfg['org_logo_path'] ?: 'kamalasai.png';
+$orgLogo     = $orgCfg['org_logo_path'] ?: 'org-logo.svg';
 $orgWebsite  = Helpers::sanitizeUrl((string)($orgCfg['org_website'] ?? ''));
 $manualUrl   = isset($selectedYear) ? Helpers::getManualUrlForYear($conn, (string)$selectedYear) : Helpers::getManualUrlForYear($conn, Helpers::getDefaultFiscalYear($conn));
 ?>
 <aside class="ita-sidebar" id="itaSidebar" aria-label="เมนูหลัก">
   <div class="ita-sidebar-brand">
     <a href="index.php" class="d-flex align-items-center gap-2 text-decoration-none w-100">
-      <img src="<?= e($basePath . $orgLogo) ?>" alt="โลโก้<?= e($orgName) ?>" class="ita-brand-logo" />
+      <img src="<?= e(AppConfig::assetUrl($orgLogo, $basePath)) ?>" alt="โลโก้<?= e($orgName) ?>" class="ita-brand-logo" />
       <div class="overflow-hidden">
         <div class="ita-brand-title text-truncate">ITA <?= e($orgShort) ?></div>
         <div class="ita-brand-sub text-truncate">คุณธรรมและความโปร่งใส</div>
@@ -43,6 +43,10 @@ $manualUrl   = isset($selectedYear) ? Helpers::getManualUrlForYear($conn, (strin
       <i data-lucide="external-link" class="ms-auto" style="width:14px;height:14px;"></i>
     </a>
     <?php endif; ?>
+    <a href="<?= e($basePath) ?>manual.php" class="ita-nav-link <?= (!$isAdminArea && $activeMenu === 'manual') ? 'active' : '' ?>">
+      <i data-lucide="book-open"></i>
+      <span>คู่มือการใช้งานระบบ</span>
+    </a>
 
     <?php if ($isLoggedIn): ?>
       <div class="ita-nav-section-label mt-3">เมนูจัดการข้อมูล</div>
@@ -87,9 +91,9 @@ $manualUrl   = isset($selectedYear) ? Helpers::getManualUrlForYear($conn, (strin
       <?php endif; ?>
 
       <?php if (Rbac::can($conn, 'waf.view')): ?>
-      <a href="<?= e($isAdminArea ? 'waf_monitor.php' : 'admin/waf_monitor.php') ?>" class="ita-nav-link <?= ($isAdminArea && $activeMenu === 'waf') ? 'active' : '' ?>">
+      <a href="<?= e($isAdminArea ? 'detect_monitor.php' : 'admin/detect_monitor.php') ?>" class="ita-nav-link <?= ($isAdminArea && $activeMenu === 'detect') ? 'active' : '' ?>">
         <i data-lucide="shield-check"></i>
-        <span>บันทึกความปลอดภัย</span>
+        <span>Security</span>
       </a>
       <?php endif; ?>
     <?php else: ?>

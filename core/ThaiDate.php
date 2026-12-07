@@ -1,13 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/**
- * Thai Date & Time Formatter (Asia/Bangkok, Buddhist Era พ.ศ.)
- * Examples:
- *  - full:  30 พฤศจิกายน 2569
- *  - short: 30 พ.ย. 69
- *  - datetime: 30 พ.ย. 69 เวลา 16:45 น.
- */
+
 class ThaiDate
 {
     private const MONTHS_FULL = [
@@ -52,9 +46,7 @@ class ThaiDate
         }
     }
 
-    /**
-     * Format: 30 พฤศจิกายน 2569
-     */
+    
     public static function full(?string $dateStr): string
     {
         $dt = self::parse($dateStr);
@@ -67,9 +59,7 @@ class ThaiDate
         return "{$day} {$month} {$yearBe}";
     }
 
-    /**
-     * Format: 30 พ.ย. 69
-     */
+    
     public static function short(?string $dateStr, bool $fullYear = false): string
     {
         $dt = self::parse($dateStr);
@@ -83,9 +73,7 @@ class ThaiDate
         return "{$day} {$month} {$yr}";
     }
 
-    /**
-     * Format: 30 พ.ย. 69 เวลา 14:30 น.
-     */
+    
     public static function dateTime(?string $dateStr, bool $fullMonth = false): string
     {
         $dt = self::parse($dateStr);
@@ -96,17 +84,13 @@ class ThaiDate
         return $datePart . ' เวลา ' . $dt->format('H:i') . ' น.';
     }
 
-    /**
-     * Current Thai date-time formatted
-     */
+    
     public static function now(bool $fullMonth = false): string
     {
         return self::dateTime((new DateTimeImmutable('now', new DateTimeZone('Asia/Bangkok')))->format('Y-m-d H:i:s'), $fullMonth);
     }
 
-    /**
-     * Current Thai fiscal year (Oct 1 - Sep 30) in Buddhist Era
-     */
+    
     public static function currentFiscalYearBe(): int
     {
         $now = new DateTimeImmutable('now', new DateTimeZone('Asia/Bangkok'));

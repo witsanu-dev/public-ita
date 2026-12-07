@@ -9,7 +9,7 @@ if ($year === '' || (!Auth::check() && !Helpers::isYearPublished($conn, $year)))
     $year = Helpers::getDefaultFiscalYear($conn);
 }
 
-// 1. Summary for selected fiscal year
+
 $stmtKpi = $conn->prepare("SELECT COUNT(*) FROM ita_kpi WHERE year = :y");
 $stmtKpi->execute([':y' => $year]);
 $kpiCount = (int)$stmtKpi->fetchColumn();
@@ -43,7 +43,7 @@ $stmtItems = $conn->prepare(
 $stmtItems->execute([':y' => $year]);
 $itemAgg = $stmtItems->fetch() ?: [];
 
-// 2. KPI Breakdown for Bar Chart (Naturally Sorted)
+
 $stmtBreak = $conn->prepare(
     "SELECT
         k.id,
@@ -84,7 +84,7 @@ foreach ($breakRows as $row) {
     $idx++;
 }
 
-// 3. Multi-Year Fiscal Trend (Line Chart - published years only for public visitors)
+
 $trendWhere = "year IS NOT NULL AND year <> ''";
 $trendParams = [];
 if (!Auth::check()) {
@@ -115,7 +115,7 @@ $stmtTrend = $conn->prepare(
 $stmtTrend->execute($trendParams);
 $trendRows = $stmtTrend->fetchAll();
 
-// 4. Document Type Distribution (Doughnut)
+
 $fileCount = (int)($itemAgg['file_count'] ?? 0);
 $linkCount = (int)($itemAgg['link_count'] ?? 0);
 $headingOnly = max(0, (int)($itemAgg['total_items'] ?? 0) - $fileCount - $linkCount);
@@ -126,7 +126,7 @@ $typeDist = [
     ['label' => 'หัวข้อย่อย / รายการข้อความ',  'count' => $headingOnly],
 ];
 
-// 5. Optional Admin Security Snapshot (strictly gated by audit/waf/user permissions)
+
 $adminExtra = null;
 if (Auth::check() && (Rbac::can($conn, 'audit.view') || Rbac::can($conn, 'waf.view') || Rbac::can($conn, 'user.manage'))) {
     $auditToday = (int)$conn->query("SELECT COUNT(*) FROM ita_audit_logs WHERE DATE(created_at) = CURDATE()")->fetchColumn();

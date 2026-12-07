@@ -1,9 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/**
- * Smart Search ITA API - Full-system Intelligent Search across KPI, MOIT, ITA Files & Links
- */
+
 define('ITA_JSON_API', true);
 require_once dirname(__DIR__) . '/core/bootstrap.php';
 
@@ -34,7 +32,7 @@ if (!$isLoggedIn && $year !== '' && !Helpers::isYearPublished($conn, $year)) {
 $like = '%' . $q . '%';
 $results = [];
 
-// Helper closure for SQL IN clause of published years (public visitors only)
+
 $buildPubClause = function (string $col, array &$params, string $prefix) use ($isLoggedIn, $publishedYears): string {
     if ($isLoggedIn) {
         return '';
@@ -51,7 +49,7 @@ $buildPubClause = function (string $col, array &$params, string $prefix) use ($i
     return " AND {$col} IN (" . implode(',', $holders) . ')';
 };
 
-// 1. Search ITA Documents / Files / Links
+
 if (in_array($type, ['all', 'file', 'link'], true)) {
     $sql = "SELECT i.id, i.topic, i.filename, i.fileita, i.filetype, i.filelink, i.heading, i.year, i.stamp, i.updated_at, i.file_size,
                    m.moit AS moit_name, k.kpi AS kpi_name, k.main_dep
@@ -127,7 +125,7 @@ if (in_array($type, ['all', 'file', 'link'], true)) {
     }
 }
 
-// 2. Search MOIT Categories
+
 if (in_array($type, ['all', 'moit'], true) && count($results) < $limit) {
     $rem = max(5, $limit - count($results));
     $sql = "SELECT m.id, m.moit, m.year, k.kpi AS kpi_name, k.main_dep
@@ -164,7 +162,7 @@ if (in_array($type, ['all', 'moit'], true) && count($results) < $limit) {
     }
 }
 
-// 3. Search KPIs
+
 if (in_array($type, ['all', 'kpi'], true) && count($results) < $limit) {
     $rem = max(5, $limit - count($results));
     $sql = "SELECT id, kpi, moit_ref, main_dep, year FROM ita_kpi WHERE 1=1";

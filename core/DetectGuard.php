@@ -1,10 +1,8 @@
 <?php
 declare(strict_types=1);
 
-/**
- * Application-Level Web Application Firewall (WAF) & Security Headers Guard
- */
-class WafGuard
+
+class DetectGuard
 {
     private const RULES = [
         'SQL_INJECTION' => [
@@ -48,7 +46,7 @@ class WafGuard
             return;
         }
 
-        // Check URI, Query String, GET, POST, COOKIE
+        
         $targets = [
             'URI'    => (string)($_SERVER['REQUEST_URI'] ?? ''),
             'QUERY'  => (string)($_SERVER['QUERY_STRING'] ?? ''),
@@ -57,7 +55,7 @@ class WafGuard
             'COOKIE' => $_COOKIE,
         ];
 
-        // Exclude CSRF token and password fields from false-positive regex triggers
+        
         $skipKeys = ['_csrf', 'password', 'new_password', 'confirm_password'];
 
         foreach ($targets as $source => $value) {
@@ -109,7 +107,7 @@ class WafGuard
         bool $blocked = true
     ): void {
         if (!$conn instanceof PDO) {
-            error_log("[ITA WAF {$severity}] {$rule} | " . Helpers::clientIp() . " | {$snippet}");
+            error_log("[ITA DETECT {$severity}] {$rule} | " . Helpers::clientIp() . " | {$snippet}");
             return;
         }
         try {
@@ -130,7 +128,7 @@ class WafGuard
                 ':blocked'  => $blocked ? 1 : 0,
             ]);
         } catch (Throwable $e) {
-            error_log('[ITA WAF LOG ERROR] ' . $e->getMessage());
+            error_log('[ITA DETECT LOG ERROR] ' . $e->getMessage());
         }
     }
 
@@ -147,7 +145,7 @@ class WafGuard
             exit;
         }
         header('Content-Type: text/html; charset=utf-8');
-        echo '<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ไม่สามารถดำเนินการได้ (403)</title></head><body style="font-family:sans-serif;background:#f8fafc;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;"><div style="background:#fff;border:1px solid #e2e8f0;border-radius:4px;padding:32px;max-width:480px;text-align:center;box-shadow:0 4px 20px rgba(15,23,42,.06);"><h2 style="color:#dc2626;margin:0 0 12px;">ไม่สามารถดำเนินการได้</h2><p style="color:#334155;margin:0 0 18px;line-height:1.6;">ระบบตรวจพบลักษณะคำขอที่ไม่ปลอดภัยจึงระงับการดำเนินการนี้ชั่วคราว และได้บันทึกประวัติไว้เพื่อตรวจสอบแล้ว</p><a href="javascript:history.back()" style="display:inline-block;padding:10px 20px;background:#0f766e;color:#fff;text-decoration:none;border-radius:4px;">ย้อนกลับหน้าเดิม</a></div></body></html>';
+        echo '<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ไม่สามารถดำเนินการได้ (403)</title></head><body style="font-family:sans-serif;background:#f8fafc;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;"><div style="background:#fff;border:1px solid #e2e8f0;border-radius:4px;padding:32px;max-width:480px;text-align:center;box-shadow:0 4px 20px rgba(15,23,42,.06);"><h2 style="color:#dc2626;margin:0 0 12px;">ไม่สามารถดำเนินการได้</h2><p style="color:#334155;margin:0 0 18px;line-height:1.6;">ระบบตรวจพบลักษณะคำขอที่ไม่ปลอดภัยจึงระงับการดำเนินการนี้ชั่วคราว และได้บันทึกประวัติไว้เพื่อตรวจสอบแล้ว</p><a href="javascript:history.back()" style="display:inline-block;padding:10px 20px;background:linear-gradient(135deg,#0f294a 0%,#1d4ed8 55%,#0ea5e9 100%);color:#fff;text-decoration:none;border-radius:4px;">ย้อนกลับหน้าเดิม</a></div></body></html>';
         exit;
     }
 }

@@ -1,10 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/**
- * Secure ITA Document Preview & Download Endpoint
- * Tracks download_count, enforces basename() path safety, preserves original Thai filename
- */
+
 require_once __DIR__ . '/core/bootstrap.php';
 
 $id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
@@ -37,7 +34,7 @@ if (!is_file($fullPath) || !is_readable($fullPath)) {
     exit('ไม่พบไฟล์เอกสารบนเซิร์ฟเวอร์');
 }
 
-// Increment download counter & log audit
+
 try {
     $upd = $conn->prepare("UPDATE ita SET download_count = download_count + 1 WHERE id = :id");
     $upd->execute([':id' => $id]);
@@ -66,7 +63,7 @@ if (function_exists('finfo_open')) {
     $mime = (string)$doc['filetype'];
 }
 
-// Never serve HTML/PHP inline
+
 if (preg_match('/(php|html|javascript|svg)/i', $mime)) {
     $mode = 'attachment';
     $mime = 'application/octet-stream';

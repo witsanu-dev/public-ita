@@ -1,7 +1,4 @@
-/**
- * ITA Kamalasai Hospital - Modular Frontend Application Controller
- * Includes Zero-Reload Modal CRUD Workspace (preserves open accordions, scroll & active highlight)
- */
+
 (function (window, document) {
   'use strict';
 
@@ -30,7 +27,7 @@
       .replace(/'/g, '&#39;');
   }
 
-  // 1. Clean Bottom-Right SweetAlert2 Toast
+  
   function toast(type, message, duration) {
     if (!window.Swal) return;
     const validType = ['success', 'error', 'warning', 'info'].includes(type) ? type : 'info';
@@ -49,7 +46,7 @@
     ToastMixin.fire({ icon: validType, title: message });
   }
 
-  // 2. Confirm & Submit Secure POST Form (for non-AJAX pages like years.php)
+  
   function confirmPost(options) {
     const opts = Object.assign(
       {
@@ -108,7 +105,7 @@
     form.submit();
   }
 
-  // 3. Responsive Sidebar Controller
+  
   function initSidebar() {
     const toggleBtn = document.getElementById('itaMenuToggle');
     const closeMobileBtn = document.getElementById('sidebarCloseMobile');
@@ -136,6 +133,11 @@
     }
     if (closeMobileBtn) closeMobileBtn.addEventListener('click', closeMobile);
     if (backdrop) backdrop.addEventListener('click', closeMobile);
+    document.querySelectorAll('[data-ita-open-drawer="1"]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        document.body.classList.toggle('sidebar-mobile-open');
+      });
+    });
 
     try {
       if (!isMobile() && localStorage.getItem('ita_sidebar_collapsed') === '1') {
@@ -144,7 +146,7 @@
     } catch (e) {}
   }
 
-  // 4. Tom Select Searchable Dropdowns (Global + Bootstrap 5 Modal safe)
+  
   function setSelectValue(elOrId, val) {
     const el = typeof elOrId === 'string' ? document.getElementById(elOrId) : elOrId;
     if (!el) return;
@@ -213,7 +215,7 @@
     });
   }
 
-  // 5. Live Dashboard Stats & Chart.js v4
+  
   async function loadDashboardStats(year) {
     const url = basePath + 'api/dashboard_stats.php?year=' + encodeURIComponent(year || '');
     try {
@@ -265,7 +267,7 @@
           data: {
             labels: labels,
             datasets: [
-              { label: 'ไฟล์เอกสารแนบ', data: filesData, backgroundColor: '#0f766e', borderRadius: 4, maxBarThickness: 28 },
+              { label: 'ไฟล์เอกสารแนบ', data: filesData, backgroundColor: '#1d4ed8', borderRadius: 4, maxBarThickness: 28 },
               { label: 'ลิงก์ / หัวข้อ', data: linksData, backgroundColor: '#3b82f6', borderRadius: 4, maxBarThickness: 28 },
             ],
           },
@@ -316,7 +318,7 @@
             labels: labels,
             datasets: [
               { label: 'รายการทั้งหมด', data: totals, borderColor: '#1e3a8a', backgroundColor: 'rgba(30, 58, 138, 0.10)', fill: true, tension: 0.35, pointRadius: 4, pointBackgroundColor: '#1e3a8a' },
-              { label: 'ไฟล์เอกสาร', data: files, borderColor: '#0f766e', backgroundColor: 'rgba(15, 118, 110, 0.08)', fill: true, tension: 0.35, pointRadius: 4, pointBackgroundColor: '#0f766e' },
+              { label: 'ไฟล์เอกสาร', data: files, borderColor: '#1d4ed8', backgroundColor: 'rgba(29, 78, 216, 0.10)', fill: true, tension: 0.35, pointRadius: 4, pointBackgroundColor: '#1d4ed8' },
             ],
           },
           options: {
@@ -339,7 +341,7 @@
     if (doughnutCanvas && data.type_distribution) {
       const labels = data.type_distribution.map((x) => x.label);
       const values = data.type_distribution.map((x) => Number(x.count));
-      const colors = ['#0f766e', '#1e3a8a', '#0284c7', '#d97706', '#64748b'];
+      const colors = ['#1d4ed8', '#0ea5e9', '#10b981', '#f59e0b', '#64748b'];
 
       if (charts.typeDoughnut) {
         charts.typeDoughnut.data.labels = labels;
@@ -383,7 +385,7 @@
     }
   }
 
-  // 6. Global Search Modal Controller
+  
   function initSmartSearch() {
     const modalEl = document.getElementById('itaSmartSearchModal');
     const inputEl = document.getElementById('itaSmartSearchInput');
@@ -513,7 +515,7 @@
     }
   }
 
-  // 7. File Upload Dropzone Enhancer
+  
   function initDropzones(root) {
     (root || document).querySelectorAll('.ita-dropzone').forEach((zone) => {
       if (zone.dataset.dzBound === '1') return;
@@ -556,7 +558,7 @@
     });
   }
 
-  // 8. Zero-Reload Admin Modal CRUD Workspace Controller
+  
   function initAdminWorkspace() {
     const root = document.getElementById('itaAdminWorkspaceRoot');
     const container = document.getElementById('itaAdminWorkspaceContainer');
@@ -584,7 +586,7 @@
       if (active && active.kpi_id) targetKpis.add(String(active.kpi_id));
       if (active && active.moit_id) targetMoits.add(String(active.moit_id));
 
-      // Apply exact open/closed state without animation jump
+      
       container.querySelectorAll('[data-kpi-collapse]').forEach((el) => {
         const id = String(el.dataset.kpiCollapse);
         const shouldOpen = targetKpis.has(id);
@@ -601,10 +603,10 @@
         if (toggleBtn) toggleBtn.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
       });
 
-      // Preserve scroll position smoothly
+      
       window.scrollTo({ top: state.scrollY, behavior: 'instant' });
 
-      // Highlight the newly created or edited row/item
+      
       if (active && active.type && active.id) {
         const attr =
           active.type === 'kpi'
@@ -731,7 +733,7 @@
       }
     }
 
-    // Event delegation for opening Modals & AJAX Delete (works across DOM updates!)
+    
     document.addEventListener('click', function (ev) {
       const modalTrigger = ev.target.closest('[data-ita-modal]');
       if (modalTrigger) {
@@ -844,7 +846,7 @@
         }
       }
 
-      // AJAX Zero-Reload Delete
+      
       const delBtn = ev.target.closest('[data-ita-ajax-delete]');
       if (delBtn) {
         ev.preventDefault();
@@ -881,7 +883,7 @@
       }
     });
 
-    // Modal Form Submit Handlers (Zero Reload)
+    
     const kpiForm = document.getElementById('itaKpiForm');
     if (kpiForm) {
       kpiForm.addEventListener('submit', function (ev) {
@@ -904,7 +906,7 @@
       });
     }
 
-    // Expand / Collapse All + Auto-Sort by Item Numbers
+    
     const btnAutoSort = document.getElementById('btnAutoSortYear');
     if (btnAutoSort) {
       btnAutoSort.addEventListener('click', function () {
@@ -932,7 +934,7 @@
     }
   }
 
-  // 9. Assessor MOIT Jump, Deep-link Auto-Open & Copy Link
+  
   function jumpToMoit(kpiId, moitId) {
     if (kpiId) {
       const kpiCol = document.getElementById('collapseKpi' + kpiId) || document.getElementById('adminKpi' + kpiId);
@@ -1005,7 +1007,7 @@
       }
     });
 
-    // Auto-open #moit-XX or #kpi-XX deep-link on initial page load
+    
     const hash = window.location.hash || '';
     if (hash.startsWith('#moit-')) {
       const mid = hash.replace('#moit-', '');
@@ -1024,7 +1026,7 @@
     }
   }
 
-  // 10. Declarative confirm-post buttons (for years.php etc.)
+  
   function initDeclarativeActions() {
     document.addEventListener('click', function (ev) {
       const btn = ev.target.closest('[data-confirm-post]');
@@ -1044,6 +1046,60 @@
     });
   }
 
+  function initCreditGuard() {
+    const footer = document.querySelector('footer.ita-footer');
+    if (!footer) return;
+    const sel = '[data-ita-license="MIT"][data-ita-sig="0e952a955cb8a6b0"]';
+    const orig = footer.querySelector(sel);
+    if (!orig) return;
+    const snapshot = orig.outerHTML;
+    const expectedText = (orig.textContent || '').replace(/\s+/g, ' ').trim();
+    const parent = orig.parentElement;
+    if (!parent || typeof MutationObserver !== 'function') return;
+
+    let restoring = false;
+    const ensureIntact = function () {
+      if (restoring) return;
+      restoring = true;
+      try {
+        let el = parent.querySelector(sel);
+        if (!el || (el.textContent || '').replace(/\s+/g, ' ').trim() !== expectedText) {
+          if (el) el.remove();
+          parent.insertAdjacentHTML('afterbegin', snapshot);
+          refreshIcons();
+          return;
+        }
+        const cs = window.getComputedStyle(el);
+        if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.5) {
+          el.style.setProperty('display', 'flex', 'important');
+          el.style.setProperty('visibility', 'visible', 'important');
+          el.style.setProperty('opacity', '1', 'important');
+        }
+      } finally {
+        restoring = false;
+      }
+    };
+
+    const obs = new MutationObserver(ensureIntact);
+    obs.observe(parent, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+      attributes: true,
+      attributeFilter: ['style', 'class', 'hidden']
+    });
+  }
+
+  function initModalAccessibilityFix() {
+    document.addEventListener('hide.bs.modal', function (ev) {
+      const modal = ev.target;
+      const active = document.activeElement;
+      if (modal && active && modal.contains(active) && typeof active.blur === 'function') {
+        active.blur();
+      }
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     refreshIcons();
     initSidebar();
@@ -1053,6 +1109,8 @@
     initAdminWorkspace();
     initNavigationHelpers();
     initDeclarativeActions();
+    initCreditGuard();
+    initModalAccessibilityFix();
 
     const dashEl = document.querySelector('[data-ita-dashboard-year]');
     if (dashEl) {

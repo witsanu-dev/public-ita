@@ -1,9 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/**
- * Secure Authentication with Seamless Legacy SHA-1 -> Bcrypt Upgrade & Brute-force Lockout
- */
+
 class Auth
 {
     private const MAX_ATTEMPTS = 5;
@@ -46,10 +44,7 @@ class Auth
         }
     }
 
-    /**
-     * Attempt login against ita_user + ita_roles
-     * Returns ['ok' => bool, 'message' => string]
-     */
+    
     public static function attempt(PDO $conn, string $username, string $password): array
     {
         $username = trim($username);
@@ -69,22 +64,22 @@ class Auth
 
         if (!$user) {
             AuditLogger::log($conn, 'LOGIN_FAILED', 'auth', null, "พยายามเข้าสู่ระบบด้วยชื่อผู้ใช้ที่ไม่มีอยู่: {$username}", null, null, 'FAILED', null, $username, 'guest');
-            WafGuard::logThreat($conn, 'AUTH_INVALID_USER', 'LOW', "username={$username}", false);
+            DetectGuard::logThreat($conn, 'AUTH_INVALID_USER', 'LOW', "username={$username}", false);
             return ['ok' => false, 'message' => 'ชื่อผู้ใช้งานหรือรหัสผ่านไม่ถูกต้อง'];
         }
 
-        // Check active status
+        
         if (($user['status'] ?? 'N') !== 'Y') {
             AuditLogger::log($conn, 'LOGIN_BLOCKED', 'auth', (string)$user['id'], 'บัญชีถูกระงับการใช้งาน', null, null, 'DENIED', (int)$user['id'], $username, (string)($user['role_code'] ?? ''));
             return ['ok' => false, 'message' => 'บัญชีผู้ใช้งานนี้ถูกระงับการใช้งาน กรุณาติดต่อผู้ดูแลระบบ'];
         }
 
-        // Check brute-force lockout
+        
         if (!empty($user['locked_until'])) {
             $lockedUntil = strtotime((string)$user['locked_until']);
             if ($lockedUntil !== false && $lockedUntil > time()) {
                 $minsLeft = (int)ceil(($lockedUntil - time()) / 60);
-                WafGuard::logThreat($conn, 'AUTH_LOCKOUT_ACTIVE', 'MEDIUM', "username={$username}", true);
+                DetectGuard::logThreat($conn, 'AUTH_LOCKOUT_ACTIVE', 'MEDIUM', "username={$username}", true);
                 return ['ok' => false, 'message' => "บัญชีถูกล็อกชั่วคราวเนื่องจากรหัสผ่านผิดหลายครั้ง กรุณารออีก {$minsLeft} นาที"];
             }
         }
@@ -93,14 +88,14 @@ class Auth
         $verified = false;
         $needsRehash = false;
 
-        // 1. Standard bcrypt/argon2 verification
+        
         if (strpos($storedHash, '$2y$') === 0 || strpos($storedHash, '$2a$') === 0 || strpos($storedHash, '$argon2') === 0) {
             $verified = password_verify($password, $storedHash);
             if ($verified && password_needs_rehash($storedHash, PASSWORD_DEFAULT)) {
                 $needsRehash = true;
             }
         } elseif (strlen($storedHash) === 40 && ctype_xdigit($storedHash)) {
-            // 2. Seamless legacy SHA-1 verification + automatic upgrade to Bcrypt
+            
             if (hash_equals(strtolower($storedHash), sha1($password))) {
                 $verified = true;
                 $needsRehash = true;
@@ -112,7 +107,7 @@ class Auth
             $lockUntil = null;
             if ($attempts >= self::MAX_ATTEMPTS) {
                 $lockUntil = date('Y-m-d H:i:s', time() + (self::LOCK_MINUTES * 60));
-                WafGuard::logThreat($conn, 'AUTH_BRUTE_FORCE_LOCK', 'HIGH', "username={$username}, attempts={$attempts}", true);
+                DetectGuard::logThreat($conn, 'AUTH_BRUTE_FORCE_LOCK', 'HIGH', "username={$username}, attempts={$attempts}", true);
             }
             $upd = $conn->prepare("UPDATE ita_user SET failed_attempts = :a, locked_until = :l WHERE id = :id");
             $upd->execute([':a' => $attempts, ':l' => $lockUntil, ':id' => (int)$user['id']]);
@@ -126,7 +121,7 @@ class Auth
             return ['ok' => false, 'message' => 'บัญชีของคุณยังไม่ได้รับการกำหนดสิทธิ์เข้าใช้งาน'];
         }
 
-        // Upgrade legacy password hash transparently & reset lockout counters
+        
         if ($needsRehash) {
             $newHash = password_hash($password, PASSWORD_DEFAULT);
             $upd = $conn->prepare("UPDATE ita_user SET password = :p, role_id = :rid, failed_attempts = 0, locked_until = NULL, last_login_at = NOW() WHERE id = :id");
@@ -136,7 +131,7 @@ class Auth
             $upd->execute([':id' => (int)$user['id']]);
         }
 
-        // Prevent session fixation
+        
         if (session_status() === PHP_SESSION_ACTIVE && PHP_SAPI !== 'cli') {
             session_regenerate_id(true);
         }
@@ -150,13 +145,13 @@ class Auth
         $_SESSION['fullname']   = (string)($user['fullname'] ?? $displayName);
         $_SESSION['department'] = (string)($user['department'] ?? '');
         $_SESSION['status']     = (string)($user['status'] ?? 'Y');
-        $_SESSION['role']       = (string)$roleId; // legacy compatibility
+        $_SESSION['role']       = (string)$roleId; 
         $_SESSION['role_id']    = $roleId;
         $_SESSION['role_code']  = (string)($user['role_code'] ?? ($roleId === 1 ? 'super_admin' : 'ita_committee'));
         $_SESSION['role_name']  = (string)($user['role_name'] ?? 'ผู้ใช้งานระบบ');
 
         Rbac::clearCache();
-        Csrf::token(); // ensure fresh CSRF token
+        Csrf::token(); 
 
         AuditLogger::log($conn, 'LOGIN_SUCCESS', 'auth', (string)$user['id'], "เข้าสู่ระบบสำเร็จ ({$_SESSION['role_name']})");
 

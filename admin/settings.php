@@ -25,7 +25,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         Helpers::redirect('settings.php');
     }
 
-    // Optional upload: Organization Logo
+    
     $orgLogoUp = AppConfig::uploadBrandingImage($_FILES['org_logo_file'] ?? null, 'org_logo');
     if (!empty($orgLogoUp['error'])) {
         Helpers::setFlash('error', 'โลโก้หน่วยงาน: ' . $orgLogoUp['error']);
@@ -35,7 +35,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         $pairs['org_logo_path'] = $orgLogoUp['path'];
     }
 
-    // Optional upload: ITA Logo
+    
     $itaLogoUp = AppConfig::uploadBrandingImage($_FILES['ita_logo_file'] ?? null, 'ita_logo');
     if (!empty($itaLogoUp['error'])) {
         Helpers::setFlash('error', 'ตราสัญลักษณ์ ITA: ' . $itaLogoUp['error']);
@@ -56,7 +56,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 
 $cfg = AppConfig::all($conn);
 
-// Compute real file storage statistics (100% live disk & DB stats)
+
 $uploadDir   = FileUploader::uploadDir();
 $totalBytes  = 0;
 $actualFiles = 0;
@@ -89,15 +89,15 @@ require dirname(__DIR__) . '/components/layout_navbar.php';
 
 <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
   <div>
-    <h1 class="h4 fw-bold mb-1">ตั้งค่าข้อมูลหน่วยงานและตราสัญลักษณ์</h1>
-    <div class="small text-muted">ปรับเปลี่ยนชื่อหน่วยบริการ จังหวัด โลโก้ เว็บไซต์ และข้อความส่วนหัวได้ทันทีโดยไม่ต้องแก้ไขโค้ดระบบ</div>
+    <h1 class="h4 fw-bold mb-1">ตั้งค่าข้อมูลหน่วยงานและอัตลักษณ์</h1>
+    <div class="small text-muted">ปรับเปลี่ยนข้อมูลหน่วยงานทั้งระบบ</div>
   </div>
   <a href="../index.php" target="_blank" class="btn btn-outline-primary">
     <i data-lucide="globe" style="width:16px;height:16px;"></i> ดูหน้าเผยแพร่สาธารณะ
   </a>
 </div>
 
-<!-- Real Storage Summary Cards -->
+
 <div class="row g-3 mb-4">
   <div class="col-12 col-md-4">
     <div class="ita-stat-card">
@@ -184,7 +184,7 @@ require dirname(__DIR__) . '/components/layout_navbar.php';
 
         <div class="col-12"><hr class="my-1" /></div>
 
-        <!-- Branding Logo Uploads -->
+        
         <div class="col-12 col-md-6">
           <label class="form-label">โลโก้หน่วยงาน (PNG / JPG / WEBP ไม่เกิน 5 MB)</label>
           <div class="d-flex align-items-center gap-3 p-3 border rounded-sm bg-light mb-2">

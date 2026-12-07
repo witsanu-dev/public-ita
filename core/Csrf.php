@@ -1,9 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/**
- * CSRF Token Protection
- */
+
 class Csrf
 {
     private const SESSION_KEY = '_ita_csrf_token';

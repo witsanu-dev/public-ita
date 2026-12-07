@@ -1,9 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/**
- * Audit Logs & WAF Security Logs Export API (RBAC Protected)
- */
+
 define('ITA_JSON_API', true);
 require_once dirname(__DIR__) . '/core/bootstrap.php';
 
@@ -12,7 +10,7 @@ Auth::requireLogin(true);
 $channel = (string)($_GET['channel'] ?? 'audit');
 $format  = (string)($_GET['format'] ?? 'json');
 
-if ($channel === 'waf') {
+if ($channel === 'detect' || $channel === 'waf') {
     Rbac::requirePermission($conn, 'waf.view', true);
     $rows = $conn->query(
         "SELECT id, created_at, ip_address, rule_triggered, severity, request_method, request_uri, payload_snippet, blocked
@@ -23,7 +21,7 @@ if ($channel === 'waf') {
 
     if ($format === 'csv') {
         header('Content-Type: text/csv; charset=utf-8');
-        header('Content-Disposition: attachment; filename="ita_waf_logs_' . date('Ymd_His') . '.csv"');
+        header('Content-Disposition: attachment; filename="ita_detect_logs_' . date('Ymd_His') . '.csv"');
         echo "\xEF\xBB\xBF";
         $out = fopen('php://output', 'w');
         fputcsv($out, ['ID', 'วันเวลา (พ.ศ.)', 'IP Address', 'กฎที่ตรวจพบ', 'ระดับความรุนแรง', 'Method', 'URI', 'รายละเอียด', 'สถานะบล็อก']);
@@ -47,7 +45,7 @@ if ($channel === 'waf') {
     Helpers::jsonResponse(['success' => true, 'data' => $rows]);
 }
 
-// Default: Audit Logs
+
 Rbac::requirePermission($conn, 'audit.view', true);
 $rows = $conn->query(
     "SELECT id, created_at, username, role_code, action, module, record_id, summary, ip_address, request_method, status

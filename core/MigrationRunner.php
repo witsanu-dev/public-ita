@@ -1,17 +1,14 @@
 <?php
 declare(strict_types=1);
 
-/**
- * Idempotent Non-Destructive Database Schema Upgrade Runner (MySQL 8.0 Compatible)
- * Safely preserves 100% of existing rows in ita, ita_kpi, ita_moit, ita_user, ita_years
- */
+
 class MigrationRunner
 {
     public static function run(PDO $conn): array
     {
         $log = [];
 
-        // 1. Create new standard tables if not exist
+        
         $tables = [
             'ita_roles' => "CREATE TABLE IF NOT EXISTS `ita_roles` (
                 `id` INT NOT NULL AUTO_INCREMENT,
@@ -117,7 +114,7 @@ class MigrationRunner
             $log[] = "Ensured table: {$name}";
         }
 
-        // 2. Non-destructive additive columns on existing tables
+        
         $alterMap = [
             'ita_user' => [
                 'role_id'         => "INT NULL DEFAULT NULL AFTER `role`",
@@ -164,7 +161,7 @@ class MigrationRunner
             }
         }
 
-        // 3. Performance indexes on existing tables
+        
         $indexes = [
             ['ita', 'idx_ita_year_moit_sort', '`year`, `moit`, `sort_ita`'],
             ['ita_kpi', 'idx_kpi_year', '`year`'],
@@ -177,9 +174,9 @@ class MigrationRunner
             }
         }
 
-        // 4. Seed RBAC Roles
+        
         $roles = [
-            [1, 'super_admin',         'ผู้ดูแลระบบสูงสุด',       'Super Administrator',  'สิทธิ์สูงสุดในการจัดการข้อมูล ITA, ปีงบประมาณ, ผู้ใช้งาน, RBAC, Audit Logs และ WAF', 100],
+            [1, 'super_admin',         'ผู้ดูแลระบบสูงสุด',       'Super Administrator',  'สิทธิ์สูงสุดในการจัดการข้อมูล ITA, ปีงบประมาณ, ผู้ใช้งาน, RBAC, Audit Logs และ Security', 100],
             [2, 'ita_committee',       'คณะกรรมการ ITA',          'ITA Committee',        'จัดการตัวชี้วัด KPI, หมวด MOIT, อัปโหลด/แก้ไข/ลบเอกสาร ITA และดูแดชบอร์ดสถิติ', 80],
             [3, 'department_uploader', 'ผู้รับผิดชอบกลุ่มงาน',    'Department Uploader',  'อัปโหลดและปรับปรุงเอกสาร ITA ตามกลุ่มงานที่รับผิดชอบ', 50],
             [4, 'auditor_viewer',      'ผู้ตรวจสอบ / ผู้บริหาร',  'Auditor / Executive',  'ดูภาพรวมแดชบอร์ด Real-time, เอกสาร ITA และประวัติการใช้งาน Audit Logs (อ่านอย่างเดียว)', 30],
@@ -200,7 +197,7 @@ class MigrationRunner
             ]);
         }
 
-        // 5. Seed RBAC Permissions
+        
         $permissions = [
             ['dashboard.view', 'dashboard', 'เข้าดูแดชบอร์ดและสถิติ Real-time'],
             ['kpi.manage',     'kpi',       'เพิ่มและแก้ไขตัวชี้วัด (KPI)'],
@@ -215,7 +212,7 @@ class MigrationRunner
             ['user.manage',    'users',     'จัดการบัญชีผู้ใช้งานระบบ'],
             ['rbac.manage',    'rbac',      'กำหนดบทบาทและสิทธิ์การเข้าถึง (RBAC)'],
             ['audit.view',     'audit',     'ตรวจสอบประวัติการใช้งาน (Audit Logs)'],
-            ['waf.view',       'waf',       'ตรวจสอบความปลอดภัยและรายการ WAF'],
+            ['waf.view',       'detect',    'ตรวจสอบรายการ Security'],
         ];
         $stmtPerm = $conn->prepare(
             "INSERT INTO `ita_permissions` (`perm_key`, `module`, `label_th`)
@@ -226,7 +223,7 @@ class MigrationRunner
             $stmtPerm->execute([':k' => $p[0], ':m' => $p[1], ':l' => $p[2]]);
         }
 
-        // Map default role permissions (only insert missing so admin customizations are preserved)
+        
         $permIds = $conn->query("SELECT perm_key, id FROM ita_permissions")->fetchAll(PDO::FETCH_KEY_PAIR);
         $rolePermMap = [
             1 => array_keys($permIds),
@@ -247,10 +244,10 @@ class MigrationRunner
             $log[] = 'Seeded default role-permission matrix';
         }
 
-        // 6. Map existing ita_user rows to role_id cleanly
+        
         $conn->exec("UPDATE ita_user SET role_id = CAST(role AS UNSIGNED) WHERE role_id IS NULL AND role REGEXP '^[0-9]+$'");
 
-        // 7. Seed departments from standard list + existing ita_kpi.main_dep
+        
         $seedDeps = [
             ['คณะกรรมการ ITA', 'ITA'],
             ['กลุ่มงานสุขภาพดิจิทัล', 'DH'],
@@ -266,7 +263,7 @@ class MigrationRunner
         }
         $conn->exec("INSERT IGNORE INTO ita_departments (name, is_active) SELECT DISTINCT TRIM(main_dep), 1 FROM ita_kpi WHERE main_dep IS NOT NULL AND TRIM(main_dep) <> ''");
 
-        // 7b. Seed standard Thai public-sector positions if ita_positions is empty
+        
         $posCount = (int)$conn->query("SELECT COUNT(*) FROM ita_positions")->fetchColumn();
         if ($posCount === 0) {
             $seedPositions = [
@@ -289,14 +286,14 @@ class MigrationRunner
         }
         $conn->exec("INSERT IGNORE INTO ita_positions (name, sort_order, is_active) SELECT DISTINCT TRIM(position), 99, 1 FROM ita_user WHERE position IS NOT NULL AND TRIM(position) <> ''");
 
-        // 8. Ensure default fiscal year & manual_url are populated cleanly without overwriting custom values
+        
         $hasDefault = (int)$conn->query("SELECT COUNT(*) FROM ita_years WHERE is_default = 1")->fetchColumn();
         if ($hasDefault === 0) {
             $conn->exec("UPDATE ita_years SET is_default = 1 WHERE year_th = '2569'");
         }
         $conn->exec("UPDATE ita_years SET manual_url = 'https://kkhos.moph.go.th/kkhos/data_workmanual/manualmophita_2026.pdf' WHERE year_th = '2569' AND (manual_url IS NULL OR manual_url = '')");
 
-        // 9. Backfill file_size for existing PDFs in admin/files/ where NULL (fast local stat)
+        
         $missingSizes = $conn->query("SELECT id, fileita FROM ita WHERE file_size IS NULL AND filetype IS NOT NULL AND filetype <> '' AND fileita IS NOT NULL AND fileita <> ''")->fetchAll();
         if (!empty($missingSizes)) {
             $uploadDir = FileUploader::uploadDir();
@@ -317,7 +314,7 @@ class MigrationRunner
             }
         }
 
-        // 10. Seed ita_settings if empty (preserves existing deployment branding if already populated)
+        
         $settingsCnt = (int)$conn->query("SELECT COUNT(*) FROM ita_settings")->fetchColumn();
         if ($settingsCnt === 0) {
             $hasExistingData = (int)$conn->query("SELECT COUNT(*) FROM ita")->fetchColumn() > 0;
@@ -328,8 +325,8 @@ class MigrationRunner
                     'org_province'       => 'จังหวัดกาฬสินธุ์',
                     'org_department'     => 'กลุ่มงานสุขภาพดิจิทัล',
                     'org_website'        => 'https://kamalasai-hosp.moph.go.th',
-                    'org_logo_path'      => 'kamalasai.png',
-                    'ita_logo_path'      => 'ita.png',
+                    'org_logo_path'      => 'org-logo.svg',
+                    'ita_logo_path'      => 'ita-logo.svg',
                     'site_title'         => 'การประเมินคุณธรรมและความโปร่งใสในการดำเนินงาน',
                     'site_subtitle'      => 'ศูนย์รวมเอกสารหลักฐานและข้อมูลเปิดเผยสาธารณะตามตัวชี้วัด MOIT ประจำปีงบประมาณ',
                     'default_manual_url' => 'https://kkhos.moph.go.th/kkhos/data_workmanual/manualmophita_2026.pdf',
@@ -341,10 +338,10 @@ class MigrationRunner
             }
         }
 
-        // Remove obsolete dev_credit_enabled toggle key if present
+        
         $conn->exec("DELETE FROM ita_settings WHERE setting_key = 'dev_credit_enabled'");
 
-        // 11. Backfill hierarchical sort_code for existing ITA rows where NULL
+        
         $missingCodes = $conn->query("SELECT id, topic, sort_ita FROM ita WHERE sort_code IS NULL OR sort_code = ''")->fetchAll();
         if (!empty($missingCodes)) {
             $updCode = $conn->prepare("UPDATE ita SET sort_code = :sc WHERE id = :id");

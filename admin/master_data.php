@@ -14,7 +14,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     Csrf::requireValid(false);
     $act = (string)($_POST['action'] ?? '');
 
-    // ===================== DEPARTMENTS CRUD =====================
+    
     if ($act === 'dept_create') {
         $name = trim((string)($_POST['name'] ?? ''));
         $code = trim((string)($_POST['code'] ?? ''));
@@ -52,7 +52,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         try {
             $stmt = $conn->prepare("UPDATE ita_departments SET name = :n, code = :c, is_active = :act WHERE id = :id");
             $stmt->execute([':n' => $name, ':c' => $code !== '' ? $code : null, ':act' => $isActive, ':id' => $id]);
-            // Sync renamed department name across users & KPIs cleanly
+            
             if ($old['name'] !== $name) {
                 $conn->prepare("UPDATE ita_user SET department = :new WHERE department = :old")->execute([':new' => $name, ':old' => $old['name']]);
                 $conn->prepare("UPDATE ita_kpi SET main_dep = :new WHERE main_dep = :old")->execute([':new' => $name, ':old' => $old['name']]);
@@ -90,7 +90,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         Helpers::redirect('master_data.php?tab=departments');
     }
 
-    // ===================== USER GROUPS (ROLES) CRUD =====================
+    
     if ($act === 'role_create') {
         Rbac::requirePermission($conn, 'rbac.manage');
         $nameTh = trim((string)($_POST['name_th'] ?? ''));
@@ -106,7 +106,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         );
         $stmt->execute([':c' => $code, ':th' => $nameTh, ':en' => $nameTh, ':d' => $desc !== '' ? $desc : null]);
         $newRoleId = (int)$conn->lastInsertId();
-        // Grant basic view permission by default
+        
         $dashPid = $conn->query("SELECT id FROM ita_permissions WHERE perm_key = 'dashboard.view' LIMIT 1")->fetchColumn();
         if ($dashPid) {
             $conn->prepare("INSERT IGNORE INTO ita_role_permissions (role_id, permission_id) VALUES (:r, :p)")
@@ -160,7 +160,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         Helpers::redirect('master_data.php?tab=roles');
     }
 
-    // ===================== POSITIONS CRUD =====================
+    
     if ($act === 'pos_create') {
         $name = trim((string)($_POST['name'] ?? ''));
         $ord  = (int)($_POST['sort_order'] ?? 0);
@@ -274,7 +274,7 @@ require dirname(__DIR__) . '/components/layout_navbar.php';
   </a>
 </div>
 
-<!-- 3-Tab Navigation -->
+
 <ul class="nav nav-pills gap-2 mb-3">
   <li class="nav-item">
     <a class="btn btn-sm <?= $activeTab === 'departments' ? 'btn-primary' : 'btn-light border' ?>" href="?tab=departments">
@@ -358,7 +358,7 @@ require dirname(__DIR__) . '/components/layout_navbar.php';
   </div>
 </div>
 
-<!-- Add/Edit Department Modals -->
+
 <div class="modal fade" id="addDeptModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog">
     <form method="post" action="master_data.php?tab=departments" class="modal-content rounded-sm">
@@ -604,7 +604,7 @@ require dirname(__DIR__) . '/components/layout_navbar.php';
   </div>
 </div>
 
-<!-- Add/Edit Position Modals -->
+
 <div class="modal fade" id="addPosModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog">
     <form method="post" action="master_data.php?tab=positions" class="modal-content rounded-sm">

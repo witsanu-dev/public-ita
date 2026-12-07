@@ -7,7 +7,7 @@ Rbac::requirePermission($conn, 'year.manage');
 $canClearStructure = Rbac::can($conn, 'kpi.delete');
 $orgFull = AppConfig::orgFullTitle($conn);
 
-// Handle POST Actions (Create, Update, Clone Structure, Safe Clear Structure, Delete Empty Year)
+
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     Csrf::requireValid(false);
     $act = (string)($_POST['action'] ?? '');
@@ -140,7 +140,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         Helpers::redirect('years.php');
     }
 
-    // Safe Clear Structure (Multi-layer Guard: Permission + Zero Items Check + Typed Year Confirmation + Transaction + Audit)
+    
     if ($act === 'clear_structure') {
         Rbac::requirePermission($conn, 'kpi.delete');
         $targetYear  = trim((string)($_POST['year_th'] ?? ''));
@@ -151,7 +151,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             Helpers::redirect('years.php');
         }
 
-        // Strict Safety Check: Block clearing if any uploaded ITA items/files exist for this fiscal year
+        
         $cntItems = $conn->prepare("SELECT COUNT(*) FROM ita WHERE year = :y");
         $cntItems->execute([':y' => $targetYear]);
         $itemCount = (int)$cntItems->fetchColumn();
@@ -191,7 +191,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         Helpers::redirect('years.php');
     }
 
-    // Safe Delete Empty Fiscal Year
+    
     if ($act === 'delete_year') {
         Rbac::requirePermission($conn, 'kpi.delete');
         $id = (int)($_POST['id'] ?? 0);
@@ -366,7 +366,7 @@ require dirname(__DIR__) . '/components/layout_navbar.php';
   </div>
 </div>
 
-<!-- Edit & Safe Clear Modals per Year -->
+
 <?php foreach ($years as $y): ?>
 <?php
   $yTh     = (string)$y['year_th'];
@@ -456,7 +456,7 @@ require dirname(__DIR__) . '/components/layout_navbar.php';
 <?php endif; ?>
 <?php endforeach; ?>
 
-<!-- Add Year Modal -->
+
 <div class="modal fade" id="addYearModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog">
     <form method="post" action="years.php" class="modal-content rounded-sm">
@@ -501,7 +501,7 @@ require dirname(__DIR__) . '/components/layout_navbar.php';
   </div>
 </div>
 
-<!-- Clone Year Structure Modal -->
+
 <div class="modal fade" id="cloneYearModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog">
     <form method="post" action="years.php" class="modal-content rounded-sm">

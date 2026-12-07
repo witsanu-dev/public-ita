@@ -7,12 +7,12 @@ $isLoggedIn  = Auth::check();
 $currentUser = Auth::user();
 $orgCfg      = isset($conn) ? AppConfig::all($conn) : AppConfig::defaults();
 $orgName     = $orgCfg['org_name'];
-$orgLogo     = $orgCfg['org_logo_path'] ?: 'kamalasai.png';
+$orgLogo     = $orgCfg['org_logo_path'] ?: 'org-logo.svg';
 ?>
 <header class="ita-navbar">
   <div class="container-fluid px-3 px-md-4">
     <div class="d-flex align-items-center justify-content-between gap-2 gap-md-3">
-      <!-- Left: Sidebar Toggle & Global Search -->
+      
       <div class="d-flex align-items-center gap-2 gap-md-3 flex-grow-1" style="min-width:0;">
         <button type="button" class="btn btn-light border rounded-sm px-2" id="itaMenuToggle" aria-label="สลับแถบเมนู">
           <i data-lucide="panel-left" style="width:18px;height:18px;"></i>
@@ -25,16 +25,16 @@ $orgLogo     = $orgCfg['org_logo_path'] ?: 'kamalasai.png';
         </button>
       </div>
 
-      <!-- Right: Status & Account Menu -->
+      
       <div class="d-flex align-items-center gap-2 flex-shrink-0">
         <div class="ita-live-pill d-none d-xl-inline-flex" id="itaLiveStatusBadge" title="ข้อมูลอัปเดตอัตโนมัติ">
           <span class="ita-live-dot"></span>
-          <span>ข้อมูลล่าสุด</span>
+          <span>เรียลไทม์</span>
         </div>
 
         <div class="dropdown">
           <button class="btn btn-light border rounded-sm dropdown-toggle d-flex align-items-center gap-2 px-2 px-md-3" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-            <img src="<?= e($basePath . $orgLogo) ?>" alt="โลโก้" width="24" height="24" class="rounded-sm object-fit-contain bg-white border p-0" />
+            <img src="<?= e(AppConfig::assetUrl($orgLogo, $basePath)) ?>" alt="โลโก้" width="24" height="24" class="rounded-sm object-fit-contain bg-white border p-0" />
             <span class="fw-semibold text-dark d-none d-sm-inline" style="font-size:0.86rem;">
               <?= e($isLoggedIn ? ($currentUser['display'] ?: 'เจ้าหน้าที่') : 'ผู้ใช้งานทั่วไป') ?>
             </span>

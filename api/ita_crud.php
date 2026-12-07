@@ -1,10 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/**
- * Zero-Reload AJAX Modal CRUD Endpoint for KPI / MOIT / ITA Files
- * Enforces Auth, Permission checks, CSRF, Prepared Statements, FileUploader & AuditLogger
- */
+
 define('ITA_JSON_API', true);
 require_once dirname(__DIR__) . '/core/bootstrap.php';
 require_once dirname(__DIR__) . '/components/admin_ita_workspace_fragment.php';
@@ -389,7 +386,7 @@ switch ($action) {
         $targetYear = $filterOpts['year'];
         $conn->beginTransaction();
         try {
-            // 1. Auto-assign clean sequential sort_order on KPIs
+            
             $stmtK = $conn->prepare("SELECT * FROM ita_kpi WHERE year = :y");
             $stmtK->execute([':y' => $targetYear]);
             $kpis = NaturalSorter::sortKpis($stmtK->fetchAll());
@@ -398,7 +395,7 @@ switch ($action) {
                 $updK->execute([':ord' => ($i + 1), ':id' => (int)$k['id']]);
             }
 
-            // 2. Auto-assign clean sequential sort_order on MOITs
+            
             $stmtM = $conn->prepare("SELECT * FROM ita_moit WHERE year = :y");
             $stmtM->execute([':y' => $targetYear]);
             $moits = NaturalSorter::sortMoits($stmtM->fetchAll());
@@ -407,7 +404,7 @@ switch ($action) {
                 $updM->execute([':ord' => ($i + 1), ':id' => (int)$m['id']]);
             }
 
-            // 3. Synchronize sort_code & sort_ita from topic numbers
+            
             $stmtI = $conn->prepare("SELECT id, topic, sort_code, sort_ita FROM ita WHERE year = :y");
             $stmtI->execute([':y' => $targetYear]);
             $updI = $conn->prepare("UPDATE ita SET sort_code = :sc, sort_ita = :si WHERE id = :id");

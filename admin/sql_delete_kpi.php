@@ -22,7 +22,7 @@ if (!$oldRow) {
     Helpers::redirect('index.php?year=' . urlencode($year));
 }
 
-// Prevent accidental orphan deletion if MOITs still exist under this KPI
+
 $cntStmt = $conn->prepare("SELECT COUNT(*) FROM ita_moit WHERE CAST(kpi AS UNSIGNED) = :kid");
 $cntStmt->execute([':kid' => $id]);
 if ((int)$cntStmt->fetchColumn() > 0) {

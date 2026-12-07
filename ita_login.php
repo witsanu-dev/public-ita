@@ -11,8 +11,8 @@ $orgCfg   = AppConfig::all($conn);
 $orgName  = $orgCfg['org_name'];
 $orgProv  = $orgCfg['org_province'];
 $orgDept  = $orgCfg['org_department'];
-$orgLogo  = $orgCfg['org_logo_path'] ?: 'kamalasai.png';
-$itaLogo  = $orgCfg['ita_logo_path'] ?: 'ita.png';
+$orgLogo  = $orgCfg['org_logo_path'] ?: 'org-logo.svg';
+$itaLogo  = $orgCfg['ita_logo_path'] ?: 'ita-logo.svg';
 $orgFull  = AppConfig::orgFullTitle($conn);
 
 $pageTitle   = 'เข้าสู่ระบบเจ้าหน้าที่ ITA';
@@ -29,12 +29,12 @@ require __DIR__ . '/components/layout_navbar.php';
   <div class="col-12 col-lg-10 col-xl-9">
     <div class="ita-card overflow-hidden">
       <div class="row g-0">
-        <!-- Left Branding Cover -->
+        
         <div class="col-lg-5 d-flex flex-column justify-content-between p-4 p-md-5 text-white"
-             style="background: linear-gradient(145deg, #0f766e 0%, #115e59 55%, #1e3a8a 100%);">
+             style="background: linear-gradient(145deg, #0f172a 0%, #1e3a8a 48%, #0e7490 100%);">
           <div>
             <div class="d-flex align-items-center gap-2 mb-4">
-              <img src="<?= e($orgLogo) ?>" alt="<?= e($orgName) ?>" width="44" height="44" class="bg-white rounded-sm p-1 object-fit-contain" />
+              <img src="<?= e(AppConfig::assetUrl($orgLogo)) ?>" alt="<?= e($orgName) ?>" width="44" height="44" class="bg-white rounded-sm p-1 object-fit-contain" />
               <div>
                 <div class="fw-bold"><?= e($orgName) ?></div>
                 <?php if ($orgProv !== ''): ?>
@@ -50,7 +50,7 @@ require __DIR__ . '/components/layout_navbar.php';
 
           <div class="text-center my-3">
             <div class="d-inline-block bg-white rounded-sm p-3 p-md-4 shadow-sm border border-white">
-              <img src="<?= e($itaLogo) ?>" alt="ตราสัญลักษณ์ ITA" class="img-fluid" style="max-height:175px;object-fit:contain;" />
+              <img src="<?= e(AppConfig::assetUrl($itaLogo)) ?>" alt="ตราสัญลักษณ์ ITA" class="img-fluid" style="max-height:175px;object-fit:contain;" />
             </div>
           </div>
 
@@ -59,7 +59,7 @@ require __DIR__ . '/components/layout_navbar.php';
           </div>
         </div>
 
-        <!-- Right Login Form -->
+        
         <div class="col-lg-7 bg-white p-4 p-md-5 d-flex flex-column justify-content-center">
           <div class="mb-4">
             <h1 class="h4 fw-bold mb-1">เข้าสู่ระบบเจ้าหน้าที่</h1>

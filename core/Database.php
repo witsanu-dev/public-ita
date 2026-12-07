@@ -1,12 +1,10 @@
 <?php
 declare(strict_types=1);
 
-/**
- * ITA Kamalasai Hospital - Database Manager (PDO / MySQL 8.0+ utf8mb4)
- */
+
 class Database
 {
-    /** @var PDO|null */
+    
     private static $instance = null;
 
     public static function getConnection(): PDO
@@ -15,7 +13,7 @@ class Database
             return self::$instance;
         }
 
-        // Default credentials compatible with existing local/server db_connect.php
+        
         $host = getenv('ITA_DB_HOST') ?: '127.0.0.1';
         $port = getenv('ITA_DB_PORT') ?: '3306';
         $dbname = getenv('ITA_DB_NAME') ?: 'db_ita';
@@ -25,7 +23,7 @@ class Database
             $password = 'password';
         }
 
-        // Optional local override config (ignored from public access via .htaccess)
+        
         $configFile = dirname(__DIR__) . '/core/config.local.php';
         if (is_file($configFile)) {
             $cfg = require $configFile;

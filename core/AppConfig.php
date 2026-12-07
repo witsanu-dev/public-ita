@@ -1,19 +1,13 @@
 <?php
 declare(strict_types=1);
 
-/**
- * Open Source Organization & Branding Settings Manager (backed by ita_settings)
- * Eliminates hardcoded hospital names, logos, websites & links across the entire application.
- * Compatible with PHP 7.3+ and PHP 8.2+
- */
+
 class AppConfig
 {
-    /** @var array|null */
+    
     private static $cache = null;
 
-    /**
-     * Generic Open Source defaults (zero agency-specific hardcoding)
-     */
+    
     public static function defaults(): array
     {
         return [
@@ -22,8 +16,8 @@ class AppConfig
             'org_province'       => '',
             'org_department'     => 'กลุ่มงานเทคโนโลยีสารสนเทศ',
             'org_website'        => '',
-            'org_logo_path'      => 'kamalasai.png',
-            'ita_logo_path'      => 'ita.png',
+            'org_logo_path'      => 'org-logo.svg',
+            'ita_logo_path'      => 'ita-logo.svg',
             'site_title'         => 'การประเมินคุณธรรมและความโปร่งใสในการดำเนินงาน',
             'site_subtitle'      => 'ศูนย์รวมเอกสารหลักฐานและข้อมูลเปิดเผยสาธารณะตามตัวชี้วัด MOIT ประจำปีงบประมาณ',
             'default_manual_url' => '',
@@ -36,6 +30,10 @@ class AppConfig
             return self::$cache;
         }
 
+        if (class_exists('LicenseGuard')) {
+            LicenseGuard::verifyIntegrity($conn);
+        }
+
         $settings = self::defaults();
         try {
             $rows = $conn->query("SELECT setting_key, setting_value FROM ita_settings")->fetchAll();
@@ -46,7 +44,7 @@ class AppConfig
                 }
             }
         } catch (Throwable $e) {
-            // Safe fallback if table not yet migrated
+            
         }
 
         self::$cache = $settings;
@@ -62,9 +60,7 @@ class AppConfig
         return $fallback;
     }
 
-    /**
-     * Full organization display title (e.g. "โรงพยาบาลกมลาไสย จังหวัดกาฬสินธุ์")
-     */
+    
     public static function orgFullTitle(PDO $conn): string
     {
         $name = trim(self::get($conn, 'org_name', 'หน่วยงาน'));
@@ -72,9 +68,7 @@ class AppConfig
         return $prov !== '' ? ($name . ' ' . $prov) : $name;
     }
 
-    /**
-     * Save multiple setting keys cleanly
-     */
+    
     public static function saveMany(PDO $conn, array $pairs, ?int $userId = null): void
     {
         $allowed = array_keys(self::defaults());
@@ -96,10 +90,7 @@ class AppConfig
         self::clearCache();
     }
 
-    /**
-     * Securely upload a branding image (Organization Logo or ITA Logo) into assets/uploads/branding/
-     * Returns ['uploaded' => bool, 'path' => string, 'error' => ?string]
-     */
+    
     public static function uploadBrandingImage(?array $file, string $prefix): array
     {
         if (!$file || ($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
@@ -143,7 +134,7 @@ class AppConfig
             @mkdir($absDir, 0755, true);
         }
 
-        // Ensure script execution is disabled in branding uploads folder
+        
         $ht = $absDir . DIRECTORY_SEPARATOR . '.htaccess';
         if (!is_file($ht)) {
             @file_put_contents($ht, "Options -Indexes -ExecCGI\n<FilesMatch \"\\.(php\\d*|phtml|phar|sh|exe)$\">\n  Require all denied\n</FilesMatch>\n");
@@ -161,6 +152,20 @@ class AppConfig
             'path'     => $relDir . '/' . $fileName,
             'error'    => null,
         ];
+    }
+
+    public static function assetUrl(string $relPath, string $basePath = ''): string
+    {
+        $clean = ltrim($relPath, '/\\');
+        $abs   = dirname(__DIR__) . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $clean);
+        $url   = $basePath . $clean;
+        if (is_file($abs)) {
+            $mtime = @filemtime($abs);
+            if ($mtime) {
+                $url .= (strpos($url, '?') === false ? '?' : '&') . 'v=' . $mtime;
+            }
+        }
+        return $url;
     }
 
     public static function clearCache(): void

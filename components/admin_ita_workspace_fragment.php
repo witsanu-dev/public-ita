@@ -1,9 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/**
- * Shared Fragment Renderer for Admin ITA Workspace (Natural Hierarchical Order + Missing Evidence Check)
- */
+
 function renderAdminItaWorkspace(PDO $conn, array $opts): array
 {
     $selectedYear = (string)($opts['year'] ?? Helpers::getDefaultFiscalYear($conn));
@@ -130,7 +128,7 @@ function renderAdminItaWorkspace(PDO $conn, array $opts): array
     $pagedItems     = array_slice($flatTableItems, ($tablePage - 1) * $perPage, $perPage);
 
     ob_start();
-    // Actionable Readiness Alert for Committee (Real Data Only)
+    
     if (!empty($missingMoits) || $missingFiles > 0): ?>
       <div class="alert alert-warning border rounded-sm mb-3 py-2 px-3">
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
@@ -414,7 +412,7 @@ function renderAdminItaWorkspace(PDO $conn, array $opts): array
         <?php endforeach; ?>
       </div>
     <?php else: ?>
-      <!-- Responsive Table View -->
+      
       <div class="ita-table-container">
         <table class="table ita-table align-middle">
           <thead>

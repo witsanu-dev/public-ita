@@ -1,12 +1,10 @@
 <?php
 declare(strict_types=1);
 
-/**
- * Role-Based Access Control (RBAC) backed by ita_roles / ita_permissions / ita_role_permissions
- */
+
 class Rbac
 {
-    /** @var array|null */
+    
     private static $cachedPermissions = null;
 
     public static function currentRoleId(): int
@@ -14,7 +12,7 @@ class Rbac
         if (!empty($_SESSION['role_id'])) {
             return (int)$_SESSION['role_id'];
         }
-        // Backward compatibility with legacy session['role'] ('1' => super_admin, '2' => ita_committee)
+        
         if (!empty($_SESSION['role']) && is_numeric($_SESSION['role'])) {
             return (int)$_SESSION['role'];
         }
@@ -79,7 +77,7 @@ class Rbac
             $stmt->execute([':rid' => $rid]);
             $perms = $stmt->fetchAll(PDO::FETCH_COLUMN);
         } catch (Throwable $e) {
-            // Safe fallback if migration hasn't run yet
+            
             $perms = ($rid === 1) ? ['*'] : ['kpi.manage', 'moit.manage', 'ita.upload', 'ita.edit', 'ita.delete'];
         }
 
@@ -94,7 +92,7 @@ class Rbac
         if (empty($_SESSION['id'])) {
             return false;
         }
-        // Super Admin (role_id = 1) has universal permission
+        
         if (self::currentRoleId() === 1 || self::currentRoleCode() === 'super_admin') {
             return true;
         }

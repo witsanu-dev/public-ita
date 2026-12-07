@@ -1,15 +1,10 @@
 <?php
 declare(strict_types=1);
 
-/**
- * Secure Hospital ITA Document File Uploader
- * - Extension & Real MIME (finfo) Whitelist
- * - Double-extension & PHP payload rejection
- * - Preserves legacy admin/files/ita_YYYYmmdd_His<rand>.<ext> naming convention
- */
+
 class FileUploader
 {
-    public const MAX_BYTES = 52428800; // 50 MB
+    public const MAX_BYTES = 52428800; 
 
     private const ALLOWED_MAP = [
         'pdf'  => ['application/pdf'],
@@ -31,10 +26,7 @@ class FileUploader
         return dirname(__DIR__) . DIRECTORY_SEPARATOR . 'admin' . DIRECTORY_SEPARATOR . 'files';
     }
 
-    /**
-     * Handle uploaded file array from $_FILES['doc_file']
-     * Returns ['uploaded' => bool, 'stored_name' => string, 'orig_name' => string, 'mime' => string, 'size' => int, 'error' => ?string]
-     */
+    
     public static function handle(?array $file, ?PDO $conn = null): array
     {
         if (!$file || ($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
@@ -67,9 +59,9 @@ class FileUploader
             return ['uploaded' => false, 'error' => 'ขนาดไฟล์ต้องไม่เกิน 50 MB'];
         }
 
-        // Block dangerous double extensions (e.g. shell.php.pdf, exploit.phtml.jpg)
+        
         if (preg_match('/\.(php\d*|phtml|phar|htaccess|exe|sh|bat|cmd|js|jsp|asp|aspx)(\.|$)/i', $origName)) {
-            WafGuard::logThreat($conn, 'MALICIOUS_FILE_UPLOAD', 'CRITICAL', "filename={$origName}", true);
+            DetectGuard::logThreat($conn, 'MALICIOUS_FILE_UPLOAD', 'CRITICAL', "filename={$origName}", true);
             return ['uploaded' => false, 'error' => 'ไม่อนุญาตให้อัปโหลดไฟล์ที่มีนามสกุลต้องห้าม'];
         }
 
@@ -78,7 +70,7 @@ class FileUploader
             return ['uploaded' => false, 'error' => 'รองรับเฉพาะไฟล์ PDF, Word, Excel, PowerPoint, รูปภาพ (JPG/PNG/WEBP) และ ZIP เท่านั้น'];
         }
 
-        // Verify real MIME type via finfo
+        
         $detectedMime = '';
         if (function_exists('finfo_open')) {
             $finfo = finfo_open(FILEINFO_MIME_TYPE);
@@ -89,17 +81,17 @@ class FileUploader
         }
 
         if ($detectedMime !== '' && !in_array($detectedMime, self::ALLOWED_MAP[$ext], true)) {
-            // Allow generic octet-stream only for Office binaries if needed, block PHP/HTML/text scripts
+            
             if (preg_match('/(php|html|javascript|x-executable|x-sh)/i', $detectedMime)) {
-                WafGuard::logThreat($conn, 'MIME_SPOOF_UPLOAD', 'CRITICAL', "filename={$origName}, mime={$detectedMime}", true);
+                DetectGuard::logThreat($conn, 'MIME_SPOOF_UPLOAD', 'CRITICAL', "filename={$origName}, mime={$detectedMime}", true);
                 return ['uploaded' => false, 'error' => 'ตรวจพบประเภทไฟล์ไม่ตรงกับนามสกุล (MIME ไม่ปลอดภัย)'];
             }
         }
 
-        // Scan first 512 bytes for embedded PHP tags
+        
         $head = file_get_contents($tmpPath, false, null, 0, 512);
         if (is_string($head) && preg_match('/<\?(php|=)/i', $head)) {
-            WafGuard::logThreat($conn, 'PHP_TAG_IN_UPLOAD', 'CRITICAL', "filename={$origName}", true);
+            DetectGuard::logThreat($conn, 'PHP_TAG_IN_UPLOAD', 'CRITICAL', "filename={$origName}", true);
             return ['uploaded' => false, 'error' => 'ตรวจพบโค้ดไม่ปลอดภัยภายในไฟล์แนบ'];
         }
 

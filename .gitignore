@@ -12,6 +12,9 @@ assets/uploads/*
 storage/logs/*.log
 database/db_ita_backup_*.sql
 
+# Local personal logo generator tool
+tools/logo-generator/
+
 # Editor & OS files
 .vscode/
 .DS_Store

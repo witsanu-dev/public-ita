@@ -1,16 +1,13 @@
 <?php
 declare(strict_types=1);
 
-/**
- * First-Time Setup Wizard for Clean Open Source Installations
- * Automatically locks itself once at least one user account exists in ita_user.
- */
+
 require_once __DIR__ . '/core/bootstrap.php';
 
-// Ensure core tables exist
+
 MigrationRunner::run($conn);
 
-// Security Guard: Lock setup permanently once any account exists
+
 $userCount = (int)$conn->query("SELECT COUNT(*) FROM ita_user")->fetchColumn();
 if ($userCount > 0) {
     Helpers::redirect('index.php');
@@ -37,7 +34,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     } else {
         $conn->beginTransaction();
         try {
-            // 1. Save Organization Settings
+            
             $settings = [
                 'org_name'           => $orgName,
                 'org_short_name'     => $orgShort !== '' ? $orgShort : $orgName,
@@ -54,7 +51,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             }
             AppConfig::saveMany($conn, $settings);
 
-            // 2. Seed initial fiscal year if empty
+            
             if (ctype_digit($firstYearTh)) {
                 $yrAd = (string)((int)$firstYearTh - 543);
                 $chkY = $conn->prepare("SELECT COUNT(*) FROM ita_years WHERE year_th = :y");
@@ -73,7 +70,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                 }
             }
 
-            // 3. Create First Super Admin Account (Bcrypt)
+            
             $insU = $conn->prepare(
                 "INSERT INTO ita_user (username, password, fullname, display, role, role_id, department, status)
                  VALUES (:u, :p, :fn, :disp, '1', 1, :dep, 'Y')"

@@ -7,7 +7,7 @@ $orgCfg      = AppConfig::all($conn);
 $orgFull     = AppConfig::orgFullTitle($conn);
 $siteTitle   = $orgCfg['site_title'] ?: 'การประเมินคุณธรรมและความโปร่งใสในการดำเนินงาน';
 $siteSub     = $orgCfg['site_subtitle'] ?: 'ศูนย์รวมเอกสารหลักฐานและข้อมูลเปิดเผยสาธารณะตามตัวชี้วัด MOIT ประจำปีงบประมาณ';
-$itaLogo     = $orgCfg['ita_logo_path'] ?: 'ita.png';
+$itaLogo     = $orgCfg['ita_logo_path'] ?: 'ita-logo.svg';
 
 $fiscalYears  = Helpers::getFiscalYears($conn, true);
 $latestYear   = Helpers::getDefaultFiscalYear($conn);
@@ -24,14 +24,14 @@ $tablePage   = max(1, (int)($_GET['page'] ?? 1));
 $perPage     = in_array((int)($_GET['per_page'] ?? 25), [10, 25, 50, 100], true) ? (int)($_GET['per_page'] ?? 25) : 25;
 $manualUrl   = Helpers::getManualUrlForYear($conn, $selectedYear);
 
-// All KPIs for filter dropdown (naturally ordered)
+
 $stmtAllKpi = $conn->prepare("SELECT id, kpi, moit_ref, main_dep, sort_order FROM ita_kpi WHERE year = :y");
 $stmtAllKpi->execute([':y' => $selectedYear]);
 $allKpisForYear = NaturalSorter::sortKpis($stmtAllKpi->fetchAll());
 
 $departments = Helpers::getDepartments($conn);
 
-// Filtered KPIs
+
 $kpiSql = "SELECT * FROM ita_kpi WHERE year = :y";
 $kpiParams = [':y' => $selectedYear];
 if ($selectedDep !== '') {
@@ -46,7 +46,7 @@ $stmtKpi = $conn->prepare($kpiSql);
 $stmtKpi->execute($kpiParams);
 $kpis = NaturalSorter::sortKpis($stmtKpi->fetchAll());
 
-// Batch load MOITs & ITA items with strict deterministic natural ordering
+
 $moitsByKpi     = [];
 $itemsByMoit    = [];
 $flatTableItems = [];
@@ -74,7 +74,7 @@ if (!empty($kpis)) {
         $moitIds[] = $mid;
         $moitLookup[$mid] = $m;
     }
-    // Guarantee natural MOIT order inside each KPI
+    
     foreach ($moitsByKpi as $kid => $mList) {
         $moitsByKpi[$kid] = NaturalSorter::sortMoits($mList);
     }
@@ -92,7 +92,7 @@ if (!empty($kpis)) {
         }
     }
 
-    // Build Assessor MOIT Readiness Strip & Flat Table in exact KPI -> MOIT -> Item natural order
+    
     $mSeq = 1;
     foreach ($kpis as $k) {
         $kid = (int)$k['id'];
@@ -125,7 +125,7 @@ if (!empty($kpis)) {
     }
 }
 
-// Recently Updated Real Documents (Top 6 of selected fiscal year — includes real updater name safely)
+
 $stmtRecent = $conn->prepare(
     "SELECT i.id, i.topic, i.fileita, i.filetype, i.filelink, i.file_size,
             COALESCE(i.updated_at, i.stamp) AS last_ts,
@@ -167,13 +167,13 @@ require __DIR__ . '/components/layout_navbar.php';
 ?>
 
 <div data-ita-dashboard-year="<?= e($selectedYear) ?>">
-  <!-- Formal Public Hero Banner -->
+  
   <div class="ita-hero-banner mb-4">
     <div class="row align-items-center gy-3">
       <div class="col-12 col-xl-8">
         <div class="d-flex flex-column flex-sm-row align-items-start align-items-sm-stretch gap-3">
           <div class="ita-hero-logo-box">
-            <img src="<?= e($itaLogo) ?>" alt="ตราสัญลักษณ์ ITA" />
+            <img src="<?= e(AppConfig::assetUrl($itaLogo)) ?>" alt="ตราสัญลักษณ์ ITA" />
           </div>
           <div class="d-flex flex-column justify-content-between py-1">
             <div class="ita-badge-group mb-2">
@@ -220,7 +220,7 @@ require __DIR__ . '/components/layout_navbar.php';
     </div>
   </div>
 
-  <!-- Summary Stat Cards -->
+  
   <div class="row g-3 mb-4">
     <div class="col-6 col-xl-3">
       <div class="ita-stat-card">
@@ -272,7 +272,7 @@ require __DIR__ . '/components/layout_navbar.php';
     </div>
   </div>
 
-  <!-- Assessor Quick-Jump: MOIT Readiness Strip (100% Real Data) -->
+  
   <?php if (!empty($readinessStrip) && $viewMode === 'accordion'): ?>
   <div class="ita-card mb-4">
     <div class="ita-card-header py-2 px-3">
@@ -303,7 +303,7 @@ require __DIR__ . '/components/layout_navbar.php';
   </div>
   <?php endif; ?>
 
-  <!-- Charts + Recently Updated Documents -->
+  
   <div class="row g-3 mb-4">
     <div class="col-12 col-xl-5">
       <div class="ita-card h-100">
@@ -355,7 +355,7 @@ require __DIR__ . '/components/layout_navbar.php';
     </div>
   </div>
 
-  <!-- Recently Updated ITA Documents (Real Data) -->
+  
   <?php if (!empty($recentDocs)): ?>
   <div class="ita-card mb-4">
     <div class="ita-card-header py-2 px-3">
@@ -422,7 +422,7 @@ require __DIR__ . '/components/layout_navbar.php';
   </div>
   <?php endif; ?>
 
-  <!-- Historical Fiscal Year Notice (when viewing past fiscal year) -->
+  
   <?php if ($isHistorical): ?>
   <div class="alert alert-info border rounded-sm d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4 py-2 px-3">
     <div class="small fw-medium">
@@ -436,7 +436,7 @@ require __DIR__ . '/components/layout_navbar.php';
   </div>
   <?php endif; ?>
 
-  <!-- Searchable Filter Bar (Automatic Latest Year + Historical Fiscal Year Filter) -->
+  
   <div class="ita-card mb-4">
     <div class="ita-card-body py-3">
       <?php if (count($fiscalYears) > 1): ?>
@@ -531,7 +531,7 @@ require __DIR__ . '/components/layout_navbar.php';
     </div>
   </div>
 
-  <!-- Main ITA Content Panel (Naturally Ordered) -->
+  
   <div class="ita-card">
     <div class="ita-card-header">
       <div>

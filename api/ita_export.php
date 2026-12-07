@@ -1,10 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/**
- * Public ITA Document Directory CSV Exporter (UTF-8 BOM for Thai Excel)
- * Helps ITA Assessors & Committee export complete naturally-ordered index with direct links
- */
+
 require_once dirname(__DIR__) . '/core/bootstrap.php';
 
 $year = trim((string)($_GET['year'] ?? ''));
@@ -14,7 +11,7 @@ if ($year === '' || (!Auth::check() && !Helpers::isYearPublished($conn, $year)))
 
 $orgName = AppConfig::orgFullTitle($conn);
 
-// Compute base URL for direct document links (supports Reverse Proxy HTTPS)
+
 $scheme = Helpers::isHttps() ? 'https' : 'http';
 $host   = (string)($_SERVER['HTTP_HOST'] ?? 'localhost');
 $scriptDir = rtrim(str_replace('\\', '/', dirname(dirname((string)($_SERVER['SCRIPT_NAME'] ?? '/api/ita_export.php')))), '/');
@@ -29,7 +26,7 @@ header('Content-Type: text/csv; charset=utf-8');
 header('Content-Disposition: attachment; filename="' . $filename . '"');
 header('Cache-Control: no-store, no-cache, must-revalidate');
 
-// UTF-8 BOM so Microsoft Excel displays Thai properly
+
 echo "\xEF\xBB\xBF";
 $out = fopen('php://output', 'w');
 

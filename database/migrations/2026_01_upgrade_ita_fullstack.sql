@@ -1,14 +1,7 @@
--- ============================================================================
--- ITA Kamalasai Hospital - Full-Stack Modular Upgrade Migration (Non-Destructive)
--- Target: MySQL 8.0+ (db_ita) | Safe to run alongside existing data
--- Note: For automated idempotent execution on MySQL 8.0, run via PHP:
---       php -r "require 'core/bootstrap.php'; print_r(MigrationRunner::run(\$conn));"
--- ============================================================================
 
 SET NAMES utf8mb4;
 SET time_zone = '+07:00';
 
--- 1. RBAC Roles
 CREATE TABLE IF NOT EXISTS `ita_roles` (
   `id` INT NOT NULL AUTO_INCREMENT,
   `code` VARCHAR(50) NOT NULL,
@@ -22,7 +15,6 @@ CREATE TABLE IF NOT EXISTS `ita_roles` (
   UNIQUE KEY `uk_ita_roles_code` (`code`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- 2. RBAC Permissions
 CREATE TABLE IF NOT EXISTS `ita_permissions` (
   `id` INT NOT NULL AUTO_INCREMENT,
   `perm_key` VARCHAR(80) NOT NULL,
@@ -32,7 +24,6 @@ CREATE TABLE IF NOT EXISTS `ita_permissions` (
   UNIQUE KEY `uk_ita_permissions_key` (`perm_key`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- 3. RBAC Role-Permission Mapping
 CREATE TABLE IF NOT EXISTS `ita_role_permissions` (
   `role_id` INT NOT NULL,
   `permission_id` INT NOT NULL,
@@ -40,7 +31,6 @@ CREATE TABLE IF NOT EXISTS `ita_role_permissions` (
   KEY `idx_rp_perm` (`permission_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- 4. Hospital Departments Master
 CREATE TABLE IF NOT EXISTS `ita_departments` (
   `id` INT NOT NULL AUTO_INCREMENT,
   `name` VARCHAR(200) NOT NULL,
@@ -51,7 +41,6 @@ CREATE TABLE IF NOT EXISTS `ita_departments` (
   UNIQUE KEY `uk_ita_departments_name` (`name`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- 5. Standardized Audit Logs
 CREATE TABLE IF NOT EXISTS `ita_audit_logs` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `user_id` INT NULL DEFAULT NULL,
@@ -76,7 +65,6 @@ CREATE TABLE IF NOT EXISTS `ita_audit_logs` (
   KEY `idx_audit_module` (`module`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- 6. WAF Security Threat Logs
 CREATE TABLE IF NOT EXISTS `ita_waf_logs` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `ip_address` VARCHAR(45) NOT NULL,

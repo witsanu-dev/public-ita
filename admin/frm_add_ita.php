@@ -16,7 +16,7 @@ if (!$moitRow) {
     Helpers::redirect('index.php?year=' . urlencode($year));
 }
 
-// Calculate next suggested sort_ita
+
 $stmtMax = $conn->prepare("SELECT COALESCE(MAX(sort_ita), 0) FROM ita WHERE moit = :m");
 $stmtMax->execute([':m' => $moitId]);
 $nextSort = floor((float)$stmtMax->fetchColumn()) + 1;

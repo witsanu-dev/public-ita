@@ -1,9 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/**
- * Global Utility, XSS Escaping, URL Validation & Flash Toast Helpers
- */
+
 
 if (!function_exists('e')) {
     function e($value): string
@@ -29,9 +27,7 @@ class Helpers
         return false;
     }
 
-    /**
-     * Neutralize Excel / Spreadsheet CSV Formula Injection (DDE) while preserving plain '-' placeholders
-     */
+    
     public static function csvSafeCell($value): string
     {
         $str = (string)($value ?? '');
@@ -82,7 +78,7 @@ class Helpers
         if ($url === '') {
             return '';
         }
-        // Only allow http/https or safe relative paths (block javascript:, data:, vbscript:)
+        
         if (preg_match('#^(https?://)#i', $url)) {
             return filter_var($url, FILTER_VALIDATE_URL) ? $url : '';
         }
@@ -142,10 +138,7 @@ class Helpers
         exit;
     }
 
-    /**
-     * Fetch fiscal years from ita_years merged with years having KPI records, enriched with real counts.
-     * When $onlyActive = true (Public view), hides inactive/unpublished years.
-     */
+    
     public static function getFiscalYears(PDO $conn, bool $onlyActive = false): array
     {
         $allYearRows = $conn->query(
@@ -165,7 +158,7 @@ class Helpers
             }
         }
 
-        // Real KPI & ITA item counts per fiscal year
+        
         $kpiCounts = [];
         foreach ($conn->query("SELECT year, COUNT(*) AS cnt FROM ita_kpi WHERE year IS NOT NULL AND year <> '' GROUP BY year")->fetchAll() as $r) {
             $kpiCounts[(string)$r['year']] = (int)$r['cnt'];
@@ -175,7 +168,7 @@ class Helpers
             $itemCounts[(string)$r['year']] = (int)$r['cnt'];
         }
 
-        // Enrich matched years with counts
+        
         $existing = [];
         foreach ($years as &$yRow) {
             $yth = (string)$yRow['year_th'];
@@ -185,7 +178,7 @@ class Helpers
         }
         unset($yRow);
 
-        // Include years present in ita_kpi not registered in ita_years (strictly skip years marked unpublished in ita_years)
+        
         foreach ($kpiCounts as $ky => $kCnt) {
             if ($onlyActive && isset($yearStatusMap[$ky]) && $yearStatusMap[$ky] !== 'Y') {
                 continue;
@@ -207,7 +200,7 @@ class Helpers
             }
         }
 
-        // On public view, if there are years with actual data, exclude empty placeholder years
+        
         if ($onlyActive) {
             $withData = array_values(array_filter($years, function (array $y) {
                 return ($y['kpi_count'] ?? 0) > 0 || ($y['item_count'] ?? 0) > 0;
@@ -223,9 +216,7 @@ class Helpers
         return $years;
     }
 
-    /**
-     * Return list of published fiscal year strings (year_th) accessible to public visitors
-     */
+    
     public static function getPublishedYearsList(PDO $conn): array
     {
         $rows = self::getFiscalYears($conn, true);
@@ -239,10 +230,7 @@ class Helpers
         return $list;
     }
 
-    /**
-     * Check whether a given fiscal year is published for public access.
-     * Years explicitly set to status <> 'Y' in ita_years are treated as unpublished drafts.
-     */
+    
     public static function isYearPublished(PDO $conn, string $yearTh): bool
     {
         $yearTh = trim($yearTh);
@@ -255,16 +243,13 @@ class Helpers
         if ($row) {
             return (string)($row['status'] ?? 'N') === 'Y';
         }
-        // Fallback: allow legacy years that exist in ita_kpi without an ita_years row
+        
         $chk = $conn->prepare("SELECT 1 FROM ita_kpi WHERE year = :y LIMIT 1");
         $chk->execute([':y' => $yearTh]);
         return (bool)$chk->fetchColumn();
     }
 
-    /**
-     * Automatically resolve the LATEST active fiscal year that has published KPI/ITA data.
-     * Falls back to latest active ita_years row, then current Thai fiscal year.
-     */
+    
     public static function getDefaultFiscalYear(PDO $conn): string
     {
         $sqlLatestData = "SELECT k.year
@@ -306,7 +291,7 @@ class Helpers
                 return $rows;
             }
         } catch (Throwable $e) {
-            // fallback
+            
         }
         return [
             ['id' => 1, 'name' => 'คณะกรรมการ ITA', 'code' => 'ITA'],
@@ -327,7 +312,7 @@ class Helpers
                 return $rows;
             }
         } catch (Throwable $e) {
-            // fallback
+            
         }
         return [
             ['id' => 1, 'name' => 'ผู้อำนวยการ / หัวหน้าหน่วยงาน', 'sort_order' => 1],

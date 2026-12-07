@@ -18,9 +18,9 @@ $offset = ($page - 1) * $perPage;
 
 $logs = $conn->query("SELECT * FROM ita_waf_logs ORDER BY id DESC LIMIT {$perPage} OFFSET {$offset}")->fetchAll();
 
-$pageTitle   = 'บันทึกความปลอดภัยระบบ';
+$pageTitle   = 'Security';
 $basePath    = '../';
-$activeMenu  = 'waf';
+$activeMenu  = 'detect';
 $isAdminArea = true;
 
 require dirname(__DIR__) . '/components/layout_head.php';
@@ -30,10 +30,10 @@ require dirname(__DIR__) . '/components/layout_navbar.php';
 
 <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
   <div>
-    <h1 class="h4 fw-bold mb-1">บันทึกความปลอดภัยระบบ</h1>
-    <div class="small text-muted">ติดตามสถานะการป้องกันการเข้าถึงที่ผิดปกติและรายงานความปลอดภัยย้อนหลัง</div>
+    <h1 class="h4 fw-bold mb-1">Security</h1>
+    <div class="small text-muted">ติดตามรายการตรวจจับพฤติกรรมผิดปกติและรายงานย้อนหลัง</div>
   </div>
-  <a href="../api/security_logs.php?channel=waf&amp;format=csv" class="btn btn-outline-primary">
+  <a href="../api/security_logs.php?channel=detect&amp;format=csv" class="btn btn-outline-primary">
     <i data-lucide="file-spreadsheet" style="width:16px;height:16px;"></i> ส่งออกรายงาน (CSV)
   </a>
 </div>

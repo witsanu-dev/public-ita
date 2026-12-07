@@ -58,7 +58,7 @@ require dirname(__DIR__) . '/components/layout_navbar.php';
      data-filter-page="<?= $tablePage ?>"
      data-filter-per-page="<?= $perPage ?>">
 
-  <!-- Page Header -->
+  
   <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
     <div>
       <div class="ita-badge-group mb-1">
@@ -91,7 +91,7 @@ require dirname(__DIR__) . '/components/layout_navbar.php';
     </div>
   </div>
 
-  <!-- Summary Stat Cards -->
+  
   <div class="row g-3 mb-4">
     <div class="col-6 col-xl-3">
       <div class="ita-stat-card">
@@ -135,7 +135,7 @@ require dirname(__DIR__) . '/components/layout_navbar.php';
     </div>
   </div>
 
-  <!-- Charts Collapsible Section -->
+  
   <div class="ita-card mb-4">
     <div class="ita-card-header">
       <div class="d-flex align-items-center gap-2">
@@ -160,7 +160,7 @@ require dirname(__DIR__) . '/components/layout_navbar.php';
     </div>
   </div>
 
-  <!-- Searchable Filters -->
+  
   <div class="ita-card mb-4">
     <div class="ita-card-body py-3">
       <form method="get" action="index.php" class="row g-3 align-items-end">
@@ -219,7 +219,7 @@ require dirname(__DIR__) . '/components/layout_navbar.php';
     </div>
   </div>
 
-  <!-- Main Zero-Reload ITA Structure & Documents Panel -->
+  
   <div class="ita-card">
     <div class="ita-card-header">
       <div>
@@ -261,9 +261,7 @@ require dirname(__DIR__) . '/components/layout_navbar.php';
   </div>
 </div>
 
-<!-- ======================================================================
-     Zero-Reload Modal 1: เพิ่ม / แก้ไข ตัวชี้วัด (KPI)
-     ====================================================================== -->
+
 <div class="modal fade" id="itaKpiModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-lg">
     <form id="itaKpiForm" class="modal-content rounded-sm">
@@ -312,9 +310,7 @@ require dirname(__DIR__) . '/components/layout_navbar.php';
   </div>
 </div>
 
-<!-- ======================================================================
-     Zero-Reload Modal 2: เพิ่ม / แก้ไข หมวดหมู่ MOIT
-     ====================================================================== -->
+
 <div class="modal fade" id="itaMoitModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-lg">
     <form id="itaMoitForm" class="modal-content rounded-sm">
@@ -355,9 +351,7 @@ require dirname(__DIR__) . '/components/layout_navbar.php';
   </div>
 </div>
 
-<!-- ======================================================================
-     Zero-Reload Modal 3: อัปโหลดไฟล์ / แก้ไขรายการเอกสาร ITA
-     ====================================================================== -->
+
 <div class="modal fade" id="itaDocModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-lg">
     <form id="itaDocForm" class="modal-content rounded-sm" enctype="multipart/form-data">

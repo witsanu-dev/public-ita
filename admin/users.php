@@ -6,7 +6,7 @@ if (!Rbac::can($conn, 'user.manage') && !Rbac::can($conn, 'rbac.manage')) {
     Rbac::requirePermission($conn, 'user.manage');
 }
 
-// Handle POST Actions
+
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     Csrf::requireValid(false);
     $act = (string)($_POST['action'] ?? '');
@@ -128,7 +128,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             foreach ($rolesAll as $rid) {
                 $ridInt = (int)$rid;
                 if ($ridInt === 1) {
-                    continue; // Super Admin always retains full permissions
+                    continue; 
                 }
                 $del->execute([':rid' => $ridInt]);
                 $selectedPids = $matrix[$ridInt] ?? [];
@@ -197,7 +197,7 @@ require dirname(__DIR__) . '/components/layout_navbar.php';
   </div>
 </div>
 
-<!-- Users Responsive Table -->
+
 <div class="ita-card mb-4">
   <div class="ita-card-header">
     <h2 class="h6 mb-0 fw-bold d-flex align-items-center gap-2">
@@ -256,7 +256,7 @@ require dirname(__DIR__) . '/components/layout_navbar.php';
   </div>
 </div>
 
-<!-- RBAC Role-Permission Matrix -->
+
 <?php if (Rbac::can($conn, 'rbac.manage')): ?>
 <div class="ita-card" id="rbac-matrix">
   <form method="post" action="users.php">
@@ -312,7 +312,7 @@ require dirname(__DIR__) . '/components/layout_navbar.php';
 </div>
 <?php endif; ?>
 
-<!-- Edit User Modals -->
+
 <?php foreach ($users as $u): ?>
 <div class="modal fade" id="editUserModal<?= (int)$u['id'] ?>" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-lg">
@@ -406,7 +406,7 @@ require dirname(__DIR__) . '/components/layout_navbar.php';
 </div>
 <?php endforeach; ?>
 
-<!-- Add User Modal -->
+
 <div class="modal fade" id="addUserModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-lg">
     <form method="post" action="users.php" class="modal-content rounded-sm">

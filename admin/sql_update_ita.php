@@ -49,7 +49,7 @@ $filetype = (string)($oldRow['filetype'] ?? '');
 $fileSize = $oldRow['file_size'] !== null ? (int)$oldRow['file_size'] : null;
 
 if ($upload['uploaded']) {
-    // Delete old physical file only if it was a real stored file
+    
     if ($filetype !== '' && $fileita !== '') {
         FileUploader::deleteStored($fileita);
     }

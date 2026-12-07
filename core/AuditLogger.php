@@ -1,9 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/**
- * Standardized System Audit Logger (ita_audit_logs)
- */
+
 class AuditLogger
 {
     public static function log(
@@ -48,7 +46,7 @@ class AuditLogger
                 ':status'     => mb_substr(strtoupper($status), 0, 20),
             ]);
         } catch (Throwable $e) {
-            // Audit failure should never crash core operations, but write to server error log
+            
             error_log('[ITA AUDIT ERROR] ' . $e->getMessage());
         }
     }
